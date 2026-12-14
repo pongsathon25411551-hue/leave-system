@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เขียนใบลา · ระบบใบลาโรงเรียน</title>
+<meta name="theme-color" content="#1E40AF">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/THSarabunNew.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปยังแบบฟอร์ม</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+      <span>ระบบใบลา<small id="schoolLabel">&nbsp;</small></span>
+    </a>
+    <nav aria-label="เมนูหลัก">
+      <a class="nav-link" href="index.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
+      <a class="nav-link" href="form.html" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>เขียนใบลา</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>เขียนใบลา</h1>
+      <p>แบบใบลาป่วย ลากิจส่วนตัว ลาคลอดบุตร · กรอกข้อมูลแล้วใบลาด้านขวาจะเปลี่ยนตามทันที</p>
+    </div>
+  </div>
+
+  <div class="form-layout">
+    <form id="leaveForm" novalidate>
+      <!-- 1 -->
+      <section class="card" aria-labelledby="s1">
+        <div class="card-title"><span class="step">1</span><div><h2 id="s1">ข้อมูลเอกสาร</h2></div></div>
+        <div class="grid">
+          <div class="field col-8"><label for="writeAt">เขียนที่ <span class="req">*</span></label>
+            <input type="text" id="writeAt" name="writeAt" required autocomplete="off">
+            <p class="err">กรุณากรอกสถานที่เขียน</p></div>
+          <div class="field col-4"><label for="docDate">วันที่เขียน <span class="req">*</span></label>
+            <input type="date" id="docDate" name="docDate" required>
+            <p class="err">กรุณาเลือกวันที่</p></div>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" aria-labelledby="s2">
+        <div class="card-title"><span class="step">2</span><div><h2 id="s2">ผู้ขอลา</h2><p>เลือกชื่อแล้วระบบจะดึงข้อมูลจากฐานข้อมูลให้</p></div></div>
+        <div class="grid">
+          <div class="field col-12"><label for="teacherId">ชื่อ-นามสกุล <span class="req">*</span></label>
+            <select id="teacherId" name="teacherId" required><option value="">กำลังโหลดรายชื่อ…</option></select>
+            <p class="hint">ไม่พบชื่อ? ให้ผู้ดูแลเพิ่มในชีต Teachers</p>
+            <p class="err">กรุณาเลือกชื่อผู้ขอลา</p></div>
+          <div class="field col-6"><label for="position">ตำแหน่ง <span class="req">*</span></label>
+            <input type="text" id="position" name="position" value="ครู" required></div>
+          <div class="field col-6"><label for="level">วิทยฐานะ</label>
+            <select id="level" name="level">
+              <option value="คศ.1">คศ.1 – ไม่มีวิทยฐานะ</option>
+              <option value="คศ.2">คศ.2 – ชำนาญการ</option>
+              <option value="คศ.3">คศ.3 – ชำนาญการพิเศษ</option>
+              <option value="คศ.4">คศ.4 – เชี่ยวชาญ</option>
+              <option value="คศ.5">คศ.5 – เชี่ยวชาญพิเศษ</option>
+            </select></div>
+          <div class="col-12"><p class="hint" id="positionPreview" aria-live="polite"></p></div>
+          <div class="field col-12"><label for="affiliation">สังกัด <span class="req">*</span></label>
+            <input type="text" id="affiliation" name="affiliation" required>
+            <p class="err">กรุณากรอกสังกัด</p></div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" aria-labelledby="s3">
+        <div class="card-title"><span class="step">3</span><div><h2 id="s3">รายละเอียดการลา</h2></div></div>
+        <div class="grid">
+          <fieldset class="field col-12" id="typeField" style="border:0;padding:0;margin:0">
+            <legend class="label">ขอลา <span class="req">*</span></legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="type" value="sick"><span>ลาป่วย</span></label>
+              <label class="choice"><input type="radio" name="type" value="personal"><span>ลากิจส่วนตัว</span></label>
+              <label class="choice"><input type="radio" name="type" value="maternity"><span>ลาคลอดบุตร</span></label>
+            </div>
+            <p class="err">กรุณาเลือกประเภทการลา</p>
+          </fieldset>
+          <div class="field col-12" id="reasonField" hidden><label for="reason">เนื่องจาก <span class="req">*</span></label>
+            <input type="text" id="reason" name="reason" maxlength="80" autocomplete="off" placeholder="เช่น มีไข้ ปวดศีรษะ">
+            <p class="err">กรุณาระบุเหตุผลการลา</p></div>
+          <div class="field col-6 keep"><label for="startDate">ตั้งแต่วันที่ <span class="req">*</span></label>
+            <input type="date" id="startDate" name="startDate" required>
+            <p class="err">กรุณาเลือกวันเริ่มลา</p></div>
+          <div class="field col-6 keep"><label for="endDate">ถึงวันที่ <span class="req">*</span></label>
+            <input type="date" id="endDate" name="endDate" required>
+            <p class="err">วันสิ้นสุดต้องไม่ก่อนวันเริ่มลา</p></div>
+          <div class="field col-4"><label for="days">มีกำหนด (วัน) <span class="req">*</span></label>
+            <input type="number" id="days" name="days" min="0.5" step="0.5" inputmode="decimal" required>
+            <p class="err">จำนวนวันต้องมากกว่า 0</p></div>
+          <div class="col-8" style="align-self:end"><p class="hint" id="daysHint">ระบบนับให้อัตโนมัติ ลาป่วย/ลากิจนับเฉพาะวันจันทร์–ศุกร์ ลาคลอดนับทุกวัน · ถ้ามีวันหยุดราชการแก้ตัวเลขได้</p></div>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" aria-labelledby="s4">
+        <div class="card-title"><span class="step">4</span><div><h2 id="s4">ข้อมูลจากฐานข้อมูล</h2><p>ดึงให้อัตโนมัติตามชื่อ (นับเฉพาะใบลาที่ ผอ. อนุญาตแล้ว ไม่นับครั้งนี้)</p></div></div>
+        <div id="dbInfo" class="info-box"><p class="hint" style="margin:0">เลือกชื่อผู้ขอลาก่อน</p></div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" aria-labelledby="s5">
+        <div class="card-title"><span class="step">5</span><div><h2 id="s5">การติดต่อและลายเซ็น</h2></div></div>
+        <div class="grid">
+          <div class="field col-12"><label for="phone">ในระหว่างลาจะติดต่อได้ที่ โทร <span class="req">*</span></label>
+            <input type="tel" id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="0812345678" required>
+            <p class="err">กรุณากรอกเบอร์โทร 9–10 หลัก</p></div>
+          <div class="field col-12" id="sigField">
+            <span class="label">ลายเซ็นผู้ขอลา <span class="req">*</span></span>
+            <div class="sig-tabs" role="tablist" aria-label="วิธีลงลายเซ็น">
+              <button type="button" role="tab" aria-selected="true" aria-controls="sigDraw" id="tabDraw"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>เซ็นสด</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="sigUpload" id="tabUpload"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>อัปโหลดไฟล์</button>
+            </div>
+            <div id="sigDraw" role="tabpanel" aria-labelledby="tabDraw">
+              <div class="sig-pad-wrap"><canvas class="sig-pad" id="sigPad" aria-label="พื้นที่เซ็นชื่อ ใช้นิ้วหรือปากกา"></canvas>
+                <div class="sig-placeholder" id="sigPh">เซ็นชื่อตรงนี้ด้วยนิ้วหรือปากกา</div></div>
+              <div class="sig-tools"><span>เซ็นบน iPad / มือถือได้</span><button type="button" class="btn btn-ghost" id="sigClear"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>ล้าง</button></div>
+            </div>
+            <div id="sigUpload" role="tabpanel" aria-labelledby="tabUpload" hidden>
+              <label class="dropzone" id="dropzone">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                <strong>เลือกไฟล์ลายเซ็น</strong><span>PNG, JPG หรือ PDF (ลายเซ็นหมึกเข้มบนพื้นขาว)</span>
+                <input type="file" id="sigFile" accept="image/png,image/jpeg,application/pdf" class="sr-only">
+              </label>
+              <div class="sig-preview" id="sigUpPreview" hidden><img alt="ลายเซ็นที่อัปโหลด"></div>
+            </div>
+            <p class="err">กรุณาลงลายเซ็น</p>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <aside class="preview-col" id="preview" aria-label="ตัวอย่างใบลา">
+      <div class="preview-head"><h2 style="font-size:1.1em">ตัวอย่างใบลา</h2><span>ส่วนของผู้ตรวจสอบเว้นว่างไว้</span></div>
+      <div class="paper"><canvas id="previewCanvas" role="img" aria-label="ภาพตัวอย่างใบลาตามข้อมูลที่กรอก"></canvas></div>
+    </aside>
+  </div>
+</main>
+
+<div class="bottom-bar">
+  <div class="bottom-bar-inner">
+    <p class="summary" id="barSummary">ยังไม่ได้กรอกข้อมูล</p>
+    <a class="btn btn-outline" href="#preview" id="toPreview">ดูใบลา</a>
+    <button type="button" class="btn btn-primary" id="btnReview"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>ตรวจสอบและยืนยัน</button>
+  </div>
+</div>
+
+<!-- ยืนยันข้อมูล -->
+<dialog id="dlgConfirm" aria-labelledby="dlgConfirmTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="dlgConfirmTitle">ตรวจสอบใบลาก่อนบันทึก</h2>
+      <button class="dlg-close" type="button" aria-label="ปิด" data-close><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="dlg-body">
+      <div class="info-box" id="confirmSummary" style="margin-bottom:16px"></div>
+      <div class="paper"><img id="confirmImg" alt="ใบลาที่จะบันทึก" style="display:block;width:100%"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-outline" data-close>กลับไปแก้ไข</button>
+      <button type="button" class="btn btn-primary" id="btnSubmit"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>ยืนยันและบันทึก</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- บันทึกสำเร็จ -->
+<dialog id="dlgDone" aria-labelledby="dlgDoneTitle">
+  <div class="dlg">
+    <div class="dlg-body">
+      <div class="result">
+        <div class="result-icon ok"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></div>
+        <h2 id="dlgDoneTitle">บันทึกใบลาเรียบร้อย</h2>
+        <p style="color:var(--muted-fg);margin-top:6px">ส่งลิงก์ให้ ผอ. เพื่อพิจารณาอนุญาต</p>
+      </div>
+      <div class="share-grid">
+        <a class="btn btn-line btn-lg" id="shareLine" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 11.5c0 4.1-4 7.5-9 7.5-.9 0-1.8-.1-2.6-.3L5 21l.9-3.6C4.1 16 3 13.9 3 11.5 3 7.4 7 4 12 4s9 3.4 9 7.5z"/></svg>ส่งทาง LINE</a>
+        <button type="button" class="btn btn-primary btn-lg" id="shareNative"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>แชร์ช่องทางอื่น</button>
+      </div>
+      <div class="link-box"><label for="shareLink" class="sr-only">ลิงก์ใบลา</label><input type="text" id="shareLink" readonly>
+        <button type="button" class="btn btn-outline" id="copyLink"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>คัดลอก</button></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-outline" id="btnDownload"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>ดาวน์โหลด PDF</button>
+      <a class="btn btn-ghost" href="index.html">ไปที่ Dashboard</a>
+    </div>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="js/vendor/jspdf.umd.min.js"></script>
+<script src="js/form-render.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/form-page.js"></script>
+</body>
+</html>

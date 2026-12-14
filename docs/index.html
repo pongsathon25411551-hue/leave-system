@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard · ระบบใบลาโรงเรียน</title>
+<meta property="og:title" content="ระบบใบลาโรงเรียน">
+<meta property="og:description" content="เขียนใบลาป่วย ลากิจส่วนตัว ลาคลอดบุตร ส่งให้ ผอ. อนุญาตผ่านมือถือ">
+<meta name="theme-color" content="#1E40AF">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+      <span>ระบบใบลา<small id="schoolLabel">&nbsp;</small></span>
+    </a>
+    <nav aria-label="เมนูหลัก">
+      <a class="nav-link" href="index.html" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
+      <a class="nav-link" href="form.html"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>เขียนใบลา</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap" style="padding-bottom:48px">
+  <div class="page-head">
+    <div>
+      <h1>ภาพรวมการลา</h1>
+      <p id="periodLabel">&nbsp;</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary btn-lg" href="form.html"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>เขียนใบลาใหม่</a></div>
+  </div>
+
+  <div class="kpis" id="kpis">
+    <div class="kpi pending"><p class="k-label"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>รอ ผอ. พิจารณา</p><p class="k-value" id="kPending">–</p></div>
+    <div class="kpi approved"><p class="k-label"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg>อนุญาต (ช่วงนี้)</p><p class="k-value" id="kApproved">–</p></div>
+    <div class="kpi rejected"><p class="k-label"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>ไม่อนุญาต (ช่วงนี้)</p><p class="k-value" id="kRejected">–</p></div>
+    <div class="kpi"><p class="k-label"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>วันลารวม (ช่วงนี้)</p><p class="k-value" id="kDays">–</p></div>
+  </div>
+
+  <div class="two-col">
+    <section class="card" aria-labelledby="hList">
+      <div class="card-title"><h2 id="hList">รายการใบลา</h2></div>
+      <div class="tabs" role="group" aria-label="กรองตามสถานะ">
+        <button class="tab" type="button" data-f="all" aria-pressed="true">ทั้งหมด</button>
+        <button class="tab" type="button" data-f="pending" aria-pressed="false">รอพิจารณา</button>
+        <button class="tab" type="button" data-f="approved" aria-pressed="false">อนุญาต</button>
+        <button class="tab" type="button" data-f="rejected" aria-pressed="false">ไม่อนุญาต</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data stack">
+          <thead><tr><th>ผู้ขอลา</th><th>ประเภท</th><th>วันที่ลา</th><th class="num">วัน</th><th>สถานะ</th></tr></thead>
+          <tbody id="leaveRows"><tr><td colspan="5"><div class="skeleton" style="height:120px"></div></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div>
+      <section class="card" aria-labelledby="hMine">
+        <div class="card-title"><h2 id="hMine">ใบลาของฉัน</h2></div>
+        <p class="hint" style="margin-top:-8px;margin-bottom:8px">ใบลาที่ส่งจากเครื่องนี้ กดเพื่อเปิดหรือส่งลิงก์ให้ ผอ. อีกครั้ง</p>
+        <div id="mineList"></div>
+      </section>
+      <section class="card" aria-labelledby="hStats">
+        <div class="card-title"><div><h2 id="hStats">สถิติรายบุคคล</h2><p>จำนวนวันที่ได้รับอนุญาตในช่วงนี้</p></div></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>ชื่อ</th><th class="num">ป่วย</th><th class="num">กิจ</th><th class="num">คลอด</th></tr></thead>
+            <tbody id="statRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="js/form-render.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
