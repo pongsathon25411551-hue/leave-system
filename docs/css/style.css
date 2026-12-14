@@ -411,3 +411,11 @@ table.data tbody tr:hover { background: rgba(255, 255, 255, .55); }
 .mine-item { border-color: var(--line); }
 .bar { height: 5px; border-radius: 999px; background: rgba(160, 180, 220, .25); margin-top: 6px; overflow: hidden; }
 .bar > i { display: block; height: 100%; border-radius: inherit; background: var(--grad-soft); }
+
+.st-cell { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.view-link { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 2px 12px; border-radius: 999px;
+  background: rgba(255,255,255,.8); box-shadow: 0 0 0 1px var(--line); color: var(--primary); text-decoration: none; font-size: .85em; white-space: nowrap; }
+.view-link:hover { background: #fff; box-shadow: 0 0 0 1px #7C83F5, 0 4px 14px rgba(108,128,245,.2); }
+@media (max-width: 640px) { table.data.stack td[data-k="status"] { grid-row: 1 / span 2; } }
+table.data td[data-k="dates"] { white-space: nowrap; }
+@media (max-width: 640px) { table.data.stack td[data-k="dates"] br { display: none; } table.data.stack td[data-k="dates"] small::before { content: " · "; } }

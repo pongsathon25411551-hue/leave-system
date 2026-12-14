@@ -126,7 +126,7 @@
           return { period: per,
             leaves: db.leaves.map(l => ({ id: l.id, teacherId: l.teacherId, teacherName: l.teacherName, type: l.type,
               startDate: l.startDate, endDate: l.endDate, days: l.days, status: l.status, createdAt: l.createdAt,
-              decidedAt: l.decidedAt, fiscalYear: l.fiscalYear, half: l.half }))
+              decidedAt: l.decidedAt, fiscalYear: l.fiscalYear, half: l.half, token: l.status === 'approved' ? l.token : '' }))
               .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)),
             perTeacher: db.teachers.map(t => ({ teacherId: t.id, name: t.prefix + t.firstName + ' ' + t.lastName,
               stats: sum(db.leaves.filter(l => l.teacherId === t.id && l.status === 'approved'
@@ -150,10 +150,15 @@
     try { localStorage.setItem(MINE, JSON.stringify(list.slice(0, 50))); } catch (e) { /* ignore */ }
   }
 
+  function removeMine(ids) {
+    const list = myList().filter(x => ids.indexOf(x.id) < 0);
+    try { localStorage.setItem(MINE, JSON.stringify(list)); } catch (e) { /* ignore */ }
+  }
+
   function shareUrl(id, token) {
     const base = location.href.replace(/[^/]*([?#].*)?$/, '');
     return `${base}view.html?id=${encodeURIComponent(id)}&t=${encodeURIComponent(token)}`;
   }
 
-  window.LeaveAPI = { call, DEMO, resetDemo: () => Demo.reset(), myList, addMine, shareUrl };
+  window.LeaveAPI = { call, DEMO, resetDemo: () => Demo.reset(), myList, addMine, removeMine, shareUrl };
 })();

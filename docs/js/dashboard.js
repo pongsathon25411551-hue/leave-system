@@ -22,22 +22,22 @@
       renderRows(); renderStats(d.perTeacher); renderMine();
     } catch (e) {
       UI.toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, 'error');
-      $('leaveRows').innerHTML = `<tr><td colspan="5" class="empty">โหลดข้อมูลไม่สำเร็จ <button class="btn btn-outline" onclick="location.reload()">ลองใหม่</button></td></tr>`;
+      $('leaveRows').innerHTML = `<tr><td colspan="4" class="empty">โหลดข้อมูลไม่สำเร็จ <button class="btn btn-outline" onclick="location.reload()">ลองใหม่</button></td></tr>`;
     }
   }
 
   function renderRows() {
     const rows = all.filter(l => filter === 'all' || l.status === filter);
     if (!rows.length) {
-      $('leaveRows').innerHTML = `<tr><td colspan="5"><div class="empty"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><p>ยังไม่มีใบลาในหมวดนี้</p></div></td></tr>`;
+      $('leaveRows').innerHTML = `<tr><td colspan="4"><div class="empty"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><p>ยังไม่มีใบลาในหมวดนี้</p></div></td></tr>`;
       return;
     }
     $('leaveRows').innerHTML = rows.map(l => `<tr>
       <td data-k="name" style="white-space:nowrap">${UI.esc(l.teacherName)}</td>
       <td data-k="type">${F.TYPE_LABEL[l.type] || ''}</td>
-      <td data-k="dates">${F.thaiDateShort(l.startDate)}${l.endDate !== l.startDate ? ' – ' + F.thaiDateShort(l.endDate) : ''}<span class="m-only"> · ${l.days} วัน</span></td>
-      <td data-k="days" class="num">${l.days}</td>
-      <td data-k="status">${UI.statusChip(l.status)}</td></tr>`).join('');
+      <td data-k="dates">${F.thaiDateShort(l.startDate)}${l.endDate !== l.startDate ? ' – ' + F.thaiDateShort(l.endDate) : ''}<br><small style="color:var(--muted-fg)">${l.days} วัน</small></td>
+      <td data-k="status"><div class="st-cell">${UI.statusChip(l.status)}${l.status === 'approved' && l.token
+        ? `<a class="view-link" href="${LeaveAPI.shareUrl(l.id, l.token)}" aria-label="ดูใบลาของ ${UI.esc(l.teacherName)}"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>ดูใบลา</a>` : ''}</div></td></tr>`).join('');
   }
 
   function renderStats(list) {
@@ -52,14 +52,23 @@
   }
 
   async function renderMine() {
-    const mine = LeaveAPI.myList();
-    if (!mine.length) { $('mineList').innerHTML = '<p class="empty" style="padding:16px">ยังไม่มีใบลาจากเครื่องนี้</p>'; return; }
-    let status = {};
-    try { (await LeaveAPI.call('myLeaves', { ids: mine.map(m => m.id).join(',') })).forEach(s => { status[s.id] = s; }); } catch (e) { /* แสดงแบบไม่มีสถานะ */ }
+    let mine = LeaveAPI.myList();
+    const empty = '<p class="empty" style="padding:16px">ยังไม่มีใบลาจากเครื่องนี้</p>';
+    if (!mine.length) { $('mineList').innerHTML = empty; return; }
+    const status = {};
+    try {
+      (await LeaveAPI.call('myLeaves', { ids: mine.map(m => m.id).join(',') })).forEach(s => { status[s.id] = s; });
+      // ใบที่ถูกลบออกจากฐานข้อมูลแล้ว → เอาออกจากรายการเงียบ ๆ
+      const gone = mine.filter(m => !status[m.id]).map(m => m.id);
+      if (gone.length) { LeaveAPI.removeMine(gone); mine = mine.filter(m => status[m.id]); }
+    } catch (e) { /* ออฟไลน์: แสดงรายการเดิมโดยไม่มีสถานะ */ }
+    if (!mine.length) { $('mineList').innerHTML = empty; return; }
     $('mineList').innerHTML = mine.slice(0, 8).map(m => {
       const s = status[m.id];
-      const chip = s ? UI.statusChip(s.status) : '<span class="chip" style="background:var(--muted);color:var(--muted-fg)">ถูกลบแล้ว</span>';
-      const reason = s && s.status === 'rejected' && s.rejectReason && s.rejectReason !== '-' ? `<small style="color:var(--danger)">เหตุผล: ${UI.esc(s.rejectReason)} — กรุณากรอกใหม่</small>` : '';
+      const chip = s ? UI.statusChip(s.status) : '';
+      const reason = s && s.status === 'rejected' && s.rejectReason && s.rejectReason !== '-'
+        ? `<small style="color:var(--danger)">เหตุผล: ${UI.esc(s.rejectReason)} — กรุณากรอกใหม่</small>`
+        : (s && s.status === 'rejected' ? '<small style="color:var(--danger)">กรุณากรอกใบลาใหม่</small>' : '');
       return `<div class="mine-item"><div class="meta"><a href="${LeaveAPI.shareUrl(m.id, m.token)}"><strong>${F.TYPE_LABEL[m.type]}</strong></a>
         <small>${F.thaiDateShort(m.startDate)}${m.endDate !== m.startDate ? ' – ' + F.thaiDateShort(m.endDate) : ''} · ${m.days} วัน · ${UI.esc(m.name)}</small>${reason}</div>${chip}</div>`;
     }).join('');
