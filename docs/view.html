@@ -8,10 +8,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="📄 คำขออนุญาตลา — กดเพื่อพิจารณา">
 <meta property="og:description" content="ใบลาจากระบบใบลาโรงเรียน เปิดอ่าน อนุญาต/ไม่อนุญาต และเซ็นชื่อได้จากมือถือ">
-<meta property="og:image" content="https://pongsathon25411551-hue.github.io/leave-system/assets/og-leave.png">
+<meta property="og:image" content="https://YOUR-GITHUB-USERNAME.github.io/leave-system/assets/og-leave.png">
 <meta name="theme-color" content="#1E40AF">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/THSarabunNew.woff" as="font" type="font/woff" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -33,7 +35,7 @@
   <div id="content" hidden>
     <section class="card summary-card" aria-labelledby="sumTitle">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <h1 id="sumTitle" style="font-size:1.4em">คำขออนุญาตลา</h1>
+        <h1 id="sumTitle" class="chrome" style="font-size:1.7em">คำขออนุญาตลา</h1>
         <span id="statusChip" style="margin-left:auto"></span>
       </div>
       <dl id="sumList"></dl>
@@ -111,7 +113,8 @@
           <button type="button" class="btn btn-ghost" id="dirClear">ล้าง</button>
         </div>
       </div>
-      <p class="hint" style="margin-top:12px">ลายเซ็นจะลงทั้งช่อง "เห็นสมควร" และช่อง "คำสั่ง" พร้อมวันที่วันนี้</p>
+      <p class="sign-live-label"><span class="spark" aria-hidden="true"></span>ตัวอย่างบนใบลา (อัปเดตทันทีที่เซ็น)</p>
+      <div class="paper sign-live"><canvas id="signPreview" role="img" aria-label="ตัวอย่างลายเซ็นบนใบลา ช่องเห็นสมควรและคำสั่ง"></canvas></div>
     </div>
     <div class="dlg-foot">
       <button type="button" class="btn btn-outline" data-close>ยกเลิก</button>

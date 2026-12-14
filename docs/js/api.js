@@ -105,7 +105,7 @@
         case 'getLeave': {
           const l = find(p.id, p.t);
           return { id: l.id, status: l.status, decidedAt: l.decidedAt, rejectReason: l.rejectReason,
-            form: l.form, teacherSignature: l.teacherSignature, hasPdf: !!l.pdf };
+            form: l.form, teacherSignature: l.teacherSignature, hasPdf: !!l.pdf, directorSignature: l.directorSignature || null };
         }
         case 'getPdf': { const l = find(p.id, p.t); return { name: 'ใบลา_' + l.teacherName + '.pdf', base64: l.pdf }; }
         case 'verifyPin': checkPin(p.pin); return { directorSignature: db.config.directorSignature };
@@ -115,7 +115,7 @@
           l.decidedAt = new Date().toISOString();
           if (p.decision === 'approve') {
             if (p.saveSignature) db.config.directorSignature = p.signature;
-            l.status = 'approved'; l.pdf = p.pdf; l.form.decision = { result: 'approve', date: p.decisionDate };
+            l.status = 'approved'; l.pdf = p.pdf; l.form.decision = { result: 'approve', date: p.decisionDate }; l.directorSignature = p.signature;
           } else {
             l.status = 'rejected'; l.rejectReason = String(p.reason || '').trim() || '-'; l.form = null; l.pdf = null; l.teacherSignature = null;
           }

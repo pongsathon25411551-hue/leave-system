@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#1E40AF">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/THSarabunNew.woff" as="font" type="font/woff" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -27,7 +29,7 @@
 <main id="main" class="wrap">
   <div class="page-head">
     <div>
-      <h1>เขียนใบลา</h1>
+      <h1 class="chrome">เขียนใบลา</h1>
       <p>แบบใบลาป่วย ลากิจส่วนตัว ลาคลอดบุตร · กรอกข้อมูลแล้วใบลาด้านขวาจะเปลี่ยนตามทันที</p>
     </div>
   </div>
@@ -140,7 +142,7 @@
     </form>
 
     <aside class="preview-col" id="preview" aria-label="ตัวอย่างใบลา">
-      <div class="preview-head"><h2 style="font-size:1.1em">ตัวอย่างใบลา</h2><span>ส่วนของผู้ตรวจสอบเว้นว่างไว้</span></div>
+      <div class="preview-head"><h2 style="font-size:1.1em"><span class="spark" aria-hidden="true"></span>ตัวอย่างใบลา</h2><span>ส่วนของผู้ตรวจสอบเว้นว่างไว้</span></div>
       <div class="paper"><canvas id="previewCanvas" role="img" aria-label="ภาพตัวอย่างใบลาตามข้อมูลที่กรอก"></canvas></div>
     </aside>
   </div>

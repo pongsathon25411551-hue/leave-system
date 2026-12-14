@@ -34,6 +34,7 @@
       <dt>ลามาแล้วช่วงนี้</dt><dd>${statLine(f.stats)}</dd>
       <dt>ติดต่อ</dt><dd><a href="tel:${UI.esc(f.phone)}">${UI.esc(f.phone)}</a></dd>`;
     st.teacherSigImg = await F.loadImage(L.teacherSignature);
+    st.dirSigImg = await F.loadImage(L.directorSignature);
     await draw();
     if (L.status === 'pending') {
       $('actionBar').hidden = false;
@@ -52,7 +53,8 @@
 
   function data(decision) {
     const f = st.leave.form;
-    return Object.assign({}, f, { teacherSigImg: st.teacherSigImg, decision: decision || f.decision || null });
+    const dec = decision || (f.decision ? Object.assign({}, f.decision, { sigImg: st.dirSigImg }) : null);
+    return Object.assign({}, f, { teacherSigImg: st.teacherSigImg, decision: dec });
   }
   async function draw(decision) {
     const cv = $('viewCanvas');
@@ -124,7 +126,9 @@
     if (!pad) {
       pad = UI.SignaturePad($('dirPad'));
       pad.onChange(() => { $('dirPh').hidden = !pad.isEmpty(); });
-      $('dirClear').onclick = () => pad.clear();
+      $('dirClear').onclick = () => { pad.clear(); livePreview(); };
+      $('dirPad').addEventListener('pointerup', () => { clearTimeout(st.lpTimer); st.lpTimer = setTimeout(livePreview, 40); });
+      $('dlgSign').addEventListener('close', () => { if (st.leave.status === 'pending') draw(); });
     }
     setTab(has ? 'saved' : 'live');
   }
@@ -133,6 +137,21 @@
     $('tabSaved').setAttribute('aria-selected', t === 'saved'); $('tabLive').setAttribute('aria-selected', t === 'live');
     $('panelSaved').hidden = t !== 'saved'; $('panelLive').hidden = t !== 'live';
     if (t === 'live') requestAnimationFrame(() => pad.resize());
+    livePreview();
+  }
+  /** วาดลายเซ็นลงใบลาทันที: ทั้งภาพย่อในกล่องเซ็น และใบลาหลักด้านหลัง */
+  async function livePreview() {
+    if (!pad) return;
+    const url = st.sigTab === 'saved' ? st.savedSig : pad.toDataURL();
+    const decision = { result: 'approve', date: UI.todayISO(), sigImg: await F.loadImage(url) };
+    const full = document.createElement('canvas');
+    const S = 3;
+    await F.render(full, data(decision), S);
+    // ตัดเฉพาะส่วน ผอ. (เห็นสมควร → คำสั่ง)
+    const x = 330 * S, y = 478 * S, w = 250 * S, h = 320 * S;
+    const pv = $('signPreview'); pv.width = w; pv.height = h;
+    pv.getContext('2d').drawImage(full, x, y, w, h, 0, 0, w, h);
+    draw(decision);
   }
   $('tabSaved').onclick = () => setTab('saved');
   $('tabLive').onclick = () => setTab('live');

@@ -8,6 +8,10 @@
     try {
       const [b, d] = await Promise.all([LeaveAPI.call('bootstrap'), LeaveAPI.call('dashboard')]);
       $('schoolLabel').textContent = b.config.schoolName;
+      const sn = b.config.schoolName || '';
+      const name = document.createElement('span'); name.style.whiteSpace = 'nowrap';
+      name.textContent = sn.startsWith('โรงเรียน') ? sn : 'โรงเรียน' + sn;
+      $('heroTitle').replaceChildren('สถิติการลาของ', document.createElement('wbr'), name);
       period = d.period; all = d.leaves;
       $('periodLabel').textContent = F.periodLabel(period);
       const inPeriod = all.filter(l => l.fiscalYear === period.fiscalYear && l.half === period.half);
@@ -38,7 +42,9 @@
 
   function renderStats(list) {
     if (!list.length) { $('statRows').innerHTML = '<tr><td colspan="4" class="empty">ยังไม่มีรายชื่อครู</td></tr>'; return; }
-    $('statRows').innerHTML = list.map(t => `<tr><td>${UI.esc(t.name)}</td>
+    const tot = t => t.stats.sick.days + t.stats.personal.days + t.stats.maternity.days;
+    const max = Math.max(1, ...list.map(tot));
+    $('statRows').innerHTML = list.map(t => `<tr><td>${UI.esc(t.name)}<div class="bar" role="img" aria-label="รวม ${tot(t)} วัน"><i style="width:${Math.round(tot(t) / max * 100)}%"></i></div></td>
       <td class="num">${t.stats.sick.days}<small style="color:var(--muted-fg)"> (${t.stats.sick.times})</small></td>
       <td class="num">${t.stats.personal.days}<small style="color:var(--muted-fg)"> (${t.stats.personal.times})</small></td>
       <td class="num">${t.stats.maternity.days}<small style="color:var(--muted-fg)"> (${t.stats.maternity.times})</small></td></tr>`).join('')
